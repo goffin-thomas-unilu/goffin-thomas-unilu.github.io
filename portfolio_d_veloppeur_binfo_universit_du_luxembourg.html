@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Martin · Portfolio BINFO | Data, IA Locale & Cloud-Native</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            925: '#0c121e',
+                            950: '#070b14',
+                        },
+                        accent: {
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS pour les animations fluides et l'esthétique sombre -->
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* Effet grille subtile en arrière-plan */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        /* Animations au scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Transition de la modale */
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            transition: opacity 0.25s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 bg-grid overflow-x-hidden">
+
+    <!-- ==================== BARRE DE NAVIGATION FIXE ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo / Nom -->
+            <a href="#top" class="flex items-center gap-2.5 group">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center font-mono text-sm font-semibold text-cyan-400 group-hover:border-cyan-400 transition-colors">
+                    &lt;/&gt;
+                </span>
+                <span class="font-semibold tracking-tight text-slate-100 group-hover:text-cyan-300 transition-colors" id="nav-name">
+                    Alex Martin
+                </span>
+            </a>
+
+            <!-- Liens Desktop -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-slate-100 transition-colors" data-i18n="nav_about">À propos</a>
+                <a href="#projects" class="hover:text-slate-100 transition-colors" data-i18n="nav_projects">Projets</a>
+                <a href="#skills" class="hover:text-slate-100 transition-colors" data-i18n="nav_skills">Compétences</a>
+                <a href="#education" class="hover:text-slate-100 transition-colors" data-i18n="nav_education">Formation</a>
+                <a href="#contact" class="hover:text-slate-100 transition-colors" data-i18n="nav_contact">Contact</a>
+            </nav>
+
+            <!-- Contrôles droite : Langue + Menu mobile -->
+            <div class="flex items-center gap-3">
+                <button id="lang-toggle" type="button" aria-label="Switch language"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700/80 bg-slate-900/90 hover:border-cyan-500/50 text-xs font-mono font-medium transition-all cursor-pointer">
+                    <span id="lang-fr" class="text-cyan-400 font-semibold">FR</span>
+                    <span class="text-slate-600">/</span>
+                    <span id="lang-en" class="text-slate-400">EN</span>
+                </button>
+
+                <!-- Bouton Menu Mobile -->
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu"
+                    class="md:hidden p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Déroulant -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur-lg px-4 py-4 space-y-2 text-sm font-medium text-slate-300">
+            <a href="#about" class="block py-2 px-3 rounded-lg hover:bg-slate-900" data-i18n="nav_about">À propos</a>
+            <a href="#projects" class="block py-2 px-3 rounded-lg hover:bg-slate-900" data-i18n="nav_projects">Projets</a>
+            <a href="#skills" class="block py-2 px-3 rounded-lg hover:bg-slate-900" data-i18n="nav_skills">Compétences</a>
+            <a href="#education" class="block py-2 px-3 rounded-lg hover:bg-slate-900" data-i18n="nav_education">Formation</a>
+            <a href="#contact" class="block py-2 px-3 rounded-lg hover:bg-slate-900" data-i18n="nav_contact">Contact</a>
+        </div>
+    </header>
+
+    <main id="top" class="pt-16">
+        <!-- ==================== SECTION HERO ==================== -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 lg:py-32">
+            <div class="max-w-3xl">
+                <!-- Badge statut recherche de stage -->
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono mb-6">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span data-i18n="hero_badge">Disponible pour un stage · Janvier / Février 2027 (Luxembourg)</span>
+                </div>
+
+                <!-- Titre Principal -->
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-50 leading-[1.15] mb-6" data-i18n="hero_title">
+                    Étudiant en Informatique · <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Data, IA Locale &amp; Cloud-Native</span>
+                </h1>
+
+                <!-- Sous-titre -->
+                <p class="text-base sm:text-lg text-slate-400 leading-relaxed mb-8 max-w-2xl" data-i18n="hero_subtitle">
+                    En 3e année de Bachelor in Computer Science (BINFO) à l'Université du Luxembourg. Je recherche un stage de fin d'études de 12 semaines dès janvier/février 2027 au Luxembourg en IT Risk / GRC, Digitalisation, Data/BI ou Software Engineering.
+                </p>
+
+                <!-- Boutons d'action -->
+                <div class="flex flex-wrap items-center gap-4 mb-10">
+                    <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-cyan-500/20">
+                        <span data-i18n="hero_cta_projects">Voir mes projets</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </a>
+                    <a href="#contact" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-sm transition-all">
+                        <span data-i18n="hero_cta_contact">Me contacter</span>
+                    </a>
+                </div>
+
+                <!-- Liens Sociaux -->
+                <div class="flex items-center gap-5 text-slate-400 text-sm">
+                    <a href="https://github.com/alexmartin-dev" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-cyan-400 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://linkedin.com/in/alexmartin-binfo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-cyan-400 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        <span>LinkedIn</span>
+                    </a>
+                    <a href="mailto:alex.martin@example.lu" class="flex items-center gap-2 hover:text-cyan-400 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Email</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION À PROPOS ==================== -->
+        <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-800/70 reveal">
+            <div class="grid md:grid-cols-12 gap-8 items-start">
+                <div class="md:col-span-4">
+                    <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2" data-i18n="about_kicker">01 · À propos</h2>
+                    <h3 class="text-2xl font-bold text-slate-100" data-i18n="about_title">Approche ingénieur, pragmatique &amp; orientée sécurité</h3>
+                </div>
+                <div class="md:col-span-8 space-y-4 text-slate-400 leading-relaxed">
+                    <p data-i18n="about_p1">
+                        Actuellement au Semestre 5 du Bachelor in Computer Science à l'Université du Luxembourg, je conçois des systèmes fiables à l'intersection de l'ingénierie logicielle, de l'analyse de données massives et de l'IA générative locale (LLM quantifiés, évaluation rigoureuse, confidentialité des données).
+                    </p>
+                    <p data-i18n="about_p2">
+                        Sensible aux enjeux de gouvernance, de contrôle d'accès (RBAC) et de gestion des risques IT, j'accorde autant d'importance à la reproductibilité technique (Docker, Kubernetes, pipelines validés) qu'à la clarté des livrables.
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4">
+                        <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                            <div class="font-mono text-2xl font-bold text-cyan-400">11M+</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_logs">Logs HDFS analysés</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                            <div class="font-mono text-2xl font-bold text-emerald-400">100%</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_local">Inférence LLM locale</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 col-span-2 sm:col-span-1">
+                            <div class="font-mono text-2xl font-bold text-slate-100">12 sem.</div>
+                            <div class="text-xs text-slate-400 mt-1" data-i18n="stat_stage">Stage visé (2027)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION PROJETS ==================== -->
+        <section id="projects" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-800/70 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2" data-i18n="projects_kicker">02 · Réalisations</h2>
+                    <h3 class="text-3xl font-bold text-slate-100" data-i18n="projects_title">Projets sélectionnés</h3>
+                </div>
+
+                <!-- Filtres interactifs -->
+                <div class="flex flex-wrap gap-2" id="project-filters">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-all cursor-pointer" data-i18n="filter_all">Tous</button>
+                    <button data-filter="bigdata" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:border-slate-600 transition-all cursor-pointer" data-i18n="filter_bigdata">Big Data &amp; IA</button>
+                    <button data-filter="cloud" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:border-slate-600 transition-all cursor-pointer" data-i18n="filter_cloud">Cloud &amp; Backend</button>
+                    <button data-filter="ml" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:border-slate-600 transition-all cursor-pointer" data-i18n="filter_ml">Recherche &amp; ML</button>
+                </div>
+            </div>
+
+            <!-- Grille de projets (rendue dynamiquement par JS pour la traduction + filtres) -->
+            <div id="projects-grid" class="grid md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- ==================== SECTION COMPÉTENCES ==================== -->
+        <section id="skills" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-800/70 reveal">
+            <div class="mb-10">
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2" data-i18n="skills_kicker">03 · Stack Technique</h2>
+                <h3 class="text-3xl font-bold text-slate-100" data-i18n="skills_title">Compétences clés</h3>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Catégorie 1 -->
+                <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/30 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4 font-mono text-sm">
+                        &lt;/&gt;
+                    </div>
+                    <h4 class="font-semibold text-slate-100 mb-3" data-i18n="skill_cat_1">Langages &amp; Data</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Python</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Polars</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Pandas</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">NumPy</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Scikit-learn</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Java</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">SQL</span>
+                    </div>
+                </div>
+
+                <!-- Catégorie 2 -->
+                <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-emerald-500/30 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 font-mono text-sm">
+                        AI
+                    </div>
+                    <h4 class="font-semibold text-slate-100 mb-3" data-i18n="skill_cat_2">IA &amp; LLM locaux</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Ollama</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">llama-cpp-python</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Quantization GGUF</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300" data-i18n="skill_eval">Évaluation de modèles</span>
+                    </div>
+                </div>
+
+                <!-- Catégorie 3 -->
+                <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/30 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4 font-mono text-sm">
+                        ☁
+                    </div>
+                    <h4 class="font-semibold text-slate-100 mb-3" data-i18n="skill_cat_3">Cloud, DevOps &amp; Outils</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Docker</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Kubernetes</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Spring Boot</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">Git</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">VS Code</span>
+                    </div>
+                </div>
+
+                <!-- Catégorie 4 -->
+                <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-emerald-500/30 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 font-mono text-sm">
+                        🛡
+                    </div>
+                    <h4 class="font-semibold text-slate-100 mb-3" data-i18n="skill_cat_4">Systèmes &amp; Sécurité</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300">RBAC</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300" data-i18n="skill_raft">Systèmes distribués / Raft</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 font-mono text-xs text-slate-300" data-i18n="skill_prompt">Garde-fous prompt injection</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION FORMATION ==================== -->
+        <section id="education" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-800/70 reveal">
+            <div class="mb-10">
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2" data-i18n="edu_kicker">04 · Parcours</h2>
+                <h3 class="text-3xl font-bold text-slate-100" data-i18n="edu_title">Formation académique</h3>
+            </div>
+
+            <div class="relative pl-6 border-l-2 border-slate-800 space-y-8">
+                <div class="relative">
+                    <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-cyan-400 ring-4 ring-slate-950"></span>
+                    <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="text-lg font-bold text-slate-100" data-i18n="edu_degree">Bachelor in Computer Science (BINFO)</h4>
+                            <span class="px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 font-mono text-xs text-cyan-300" data-i18n="edu_date">Semestre 5 · En cours (2024 – 2027)</span>
+                        </div>
+                        <p class="text-emerald-400 font-medium text-sm mb-4" data-i18n="edu_school">Université du Luxembourg · Campus Belval</p>
+                        <p class="text-sm text-slate-400 mb-4" data-i18n="edu_desc">Cours clés &amp; modules techniques principaux :</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Big Data</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Parallel &amp; Distributed Systems</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Generative AI &amp; AI Agents</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Reinforcement Learning</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Software Engineering</span>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-slate-200">Interaction Design</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION CONTACT ==================== -->
+        <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-800/70 reveal">
+            <div class="grid lg:grid-cols-12 gap-8">
+                <!-- Colonne gauche : Coordonnées & copie rapide -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2" data-i18n="contact_kicker">05 · Contact</h2>
+                        <h3 class="text-3xl font-bold text-slate-100 mb-3" data-i18n="contact_title">Échangeons sur votre projet ou stage</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="contact_desc">
+                            Disponible dès janvier/février 2027 pour un stage de 12 semaines au Luxembourg. N'hésitez pas à me contacter par email ou via le formulaire.
+                        </p>
+                    </div>
+
+                    <!-- Carte Email avec copie rapide -->
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-xs text-slate-500 font-mono mb-0.5">EMAIL</div>
+                            <div id="email-text" class="text-sm font-mono text-slate-200 truncate">alex.martin@example.lu</div>
+                        </div>
+                        <button id="copy-email-btn" type="button"
+                            class="shrink-0 px-3 py-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 text-xs font-mono text-slate-300 transition-all cursor-pointer">
+                            <span id="copy-btn-label" data-i18n="btn_copy">Copier</span>
+                        </button>
+                    </div>
+
+                    <!-- Liens directs -->
+                    <div class="flex gap-3">
+                        <a href="https://github.com/alexmartin-dev" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 text-center py-2.5 px-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 text-sm text-slate-300 hover:text-cyan-300 transition-all font-mono">
+                            GitHub ↗
+                        </a>
+                        <a href="https://linkedin.com/in/alexmartin-binfo" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 text-center py-2.5 px-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 text-sm text-slate-300 hover:text-cyan-300 transition-all font-mono">
+                            LinkedIn ↗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Colonne droite : Formulaire de contact (simulation côté client) -->
+                <div class="lg:col-span-7">
+                    <form id="contact-form" class="p-6 sm:p-8 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="form-name" class="block text-xs font-mono text-slate-400 mb-2" data-i18n="form_name_label">Nom complet</label>
+                                <input id="form-name" type="text" required placeholder="Claire Dupont"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-slate-100 placeholder-slate-600 transition-colors">
+                            </div>
+                            <div>
+                                <label for="form-email" class="block text-xs font-mono text-slate-400 mb-2" data-i18n="form_email_label">Adresse email</label>
+                                <input id="form-email" type="email" required placeholder="claire@entreprise.lu"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-slate-100 placeholder-slate-600 transition-colors">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="form-message" class="block text-xs font-mono text-slate-400 mb-2" data-i18n="form_msg_label">Message</label>
+                            <textarea id="form-message" rows="4" required data-i18n-placeholder="form_msg_placeholder" placeholder="Bonjour, nous serions intéressés pour échanger au sujet d'un stage..."
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-slate-100 placeholder-slate-600 transition-colors resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-semibold text-sm transition-all cursor-pointer">
+                            <span data-i18n="form_submit">Envoyer le message</span>
+                        </button>
+
+                        <!-- Message de confirmation simulé -->
+                        <div id="form-success" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
+                            <span data-i18n="form_success_msg">Merci ! Votre message a bien été enregistré (simulation côté client).</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PIED DE PAGE ==================== -->
+    <footer class="border-t border-slate-800/80 py-8 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+            <div>© <span id="year"></span> Alex Martin · BINFO · University of Luxembourg</div>
+            <div data-i18n="footer_deploy">Déployable sur GitHub Pages / Cloudflare Pages / Vercel</div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE DÉTAILS PROJET ==================== -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop bg-slate-950/80" role="dialog" aria-modal="true">
+        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl p-6 sm:p-8">
+            <button id="close-modal-btn" type="button" aria-label="Close modal"
+                class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div id="modal-badge" class="inline-block px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 font-mono text-xs text-cyan-300 mb-3"></div>
+            <h3 id="modal-title" class="text-2xl font-bold text-slate-50 mb-4 pr-8"></h3>
+            <p id="modal-desc" class="text-slate-300 leading-relaxed mb-6 text-sm sm:text-base"></p>
+
+            <div class="mb-6">
+                <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2" data-i18n="modal_highlights">Points clés &amp; résultats</h4>
+                <ul id="modal-highlights" class="space-y-2 text-sm text-slate-300 list-disc list-inside"></ul>
+            </div>
+
+            <div class="mb-6">
+                <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Stack technique</h4>
+                <div id="modal-stack" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-800">
+                <a id="modal-link" href="https://github.com/alexmartin-dev" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">
+                    <span data-i18n="modal_repo">Voir le dépôt (exemple)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+                <button id="modal-close-secondary" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-colors cursor-pointer" data-i18n="modal_close">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT : I18N, PROJETS, FILTRES, MODALE ==================== -->
+    <script>
+        // Année courante dans le footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Données des projets (faciles à éditer et enrichir)
+        const PROJECTS = [
+            {
+                id: 'bigdata10',
+                category: 'bigdata',
+                badge: { fr: 'Big Data & IA Locale', en: 'Big Data & Local AI' },
+                title: 'bigdata10-llm-log-anomaly',
+                shortDesc: {
+                    fr: 'Détection et explication d’anomalies assistées par LLM local sur 11 millions de lignes de logs HDFS.',
+                    en: 'Local LLM-assisted anomaly detection and explanation on 11 million HDFS log lines.'
+                },
+                fullDesc: {
+                    fr: 'Pipeline analytique haute performance combinant le traitement vectorisé Polars, la détection non supervisée Isolation Forest et la synthèse explicative par un modèle local Phi-3 Mini 3.8B quantifié (GGUF Q4/Q8) exécuté hors ligne via Ollama / llama-cpp-python.',
+                    en: 'High-performance analytics pipeline combining vectorized Polars processing, unsupervised Isolation Forest anomaly detection, and root-cause explanation using a quantized local Phi-3 Mini 3.8B (GGUF Q4/Q8) model via Ollama / llama-cpp-python.'
+                },
+                highlights: {
+                    fr: [
+                        'Traitement scalable de 11 millions de lignes de logs HDFS avec Polars.',
+                        'Détection statistique d’anomalies via Isolation Forest avec export structuré.',
+                        'Explications lisibles en 100 % local (zéro fuite de données vers le cloud).'
+                    ],
+                    en: [
+                        'Scalable ingestion and parsing of 11M HDFS log lines using Polars.',
+                        'Unsupervised anomaly detection with Isolation Forest and structured exports.',
+                        '100% local human-readable explanations (zero cloud data leakage).'
+                    ]
+                },
+                stack: ['Python', 'Polars', 'Isolation Forest', 'Phi-3 Mini 3.8B', 'GGUF Q4/Q8', 'Ollama', 'llama-cpp-python'],
+                repo: 'https://github.com/alexmartin-dev/bigdata10-llm-log-anomaly'
+            },
+            {
+                id: 'genai16',
+                category: 'bigdata',
+                badge: { fr: 'IA Générative & Évaluation', en: 'GenAI & Evaluation' },
+                title: 'Groupe_16_GenAI_Project (BPINFOR-132)',
+                shortDesc: {
+                    fr: 'Pipeline batch d’agents IA et évaluation systématique sur un gold set de 34 cas avec garde-fous déterministes.',
+                    en: 'Batch AI agent pipeline and systematic evaluation over a 34-case gold set with deterministic guardrails.'
+                },
+                fullDesc: {
+                    fr: 'Conception d’un pipeline d’orchestration d’agents IA validant strictement les entrées/sorties avec Pydantic. Évaluation comparative reproductible entre qwen3:4b-instruct et qwen2.5:7b sous Ollama.',
+                    en: 'Design of an AI agent orchestration pipeline enforcing strict input/output schemas with Pydantic. Reproducible benchmark comparing qwen3:4b-instruct and qwen2.5:7b on Ollama.'
+                },
+                highlights: {
+                    fr: [
+                        'Benchmark rigoureux sur un gold set annoté de 34 cas de test.',
+                        'Garde-fous déterministes et validation de schémas via Pydantic.',
+                        'Comparaison quantitative des performances qwen3:4b-instruct vs qwen2.5:7b.'
+                    ],
+                    en: [
+                        'Rigorous benchmark executed over a 34-case annotated gold set.',
+                        'Deterministic guardrails and strict schema validation using Pydantic.',
+                        'Quantitative performance comparison: qwen3:4b-instruct vs qwen2.5:7b.'
+                    ]
+                },
+                stack: ['Python', 'Pydantic', 'Ollama', 'qwen3:4b-instruct', 'qwen2.5:7b'],
+                repo: 'https://github.com/alexmartin-dev/Groupe_16_GenAI_Project'
+            },
+            {
+                id: 'geocoding',
+                category: 'cloud',
+                badge: { fr: 'Cloud-Native & Backend', en: 'Cloud-Native & Backend' },
+                title: 'Service REST de Géocodage Inverse',
+                titleEn: 'Reverse Geocoding REST Service',
+                shortDesc: {
+                    fr: 'Microservice cloud-native intégré à OpenStreetMap, empaqueté en Docker multi-stage et déployé sur Kubernetes.',
+                    en: 'Cloud-native microservice integrating OpenStreetMap, packaged with multi-stage Docker and deployed on Kubernetes.'
+                },
+                fullDesc: {
+                    fr: 'Architecture backend Spring Boot exposant une API REST de géocodage inverse adossée à OpenStreetMap. Conteneurisation optimisée par build Docker multi-stage et orchestration avec réplication sur un cluster Kubernetes local.',
+                    en: 'Spring Boot backend exposing a reverse geocoding REST API powered by OpenStreetMap. Optimized containerization via multi-stage Docker builds and replicated deployment on a local Kubernetes cluster.'
+                },
+                highlights: {
+                    fr: [
+                        'Intégration fiable de l’API OpenStreetMap via endpoints REST Spring Boot.',
+                        'Image Docker multi-stage légère et sécurisée.',
+                        'Déploiement répliqué et haute disponibilité sur Kubernetes local.'
+                    ],
+                    en: [
+                        'Reliable OpenStreetMap API integration behind Spring Boot REST endpoints.',
+                        'Lightweight and hardened multi-stage Docker image.',
+                        'Replicated deployment and availability on a local Kubernetes cluster.'
+                    ]
+                },
+                stack: ['Java', 'Spring Boot', 'Docker', 'Kubernetes', 'REST API', 'OpenStreetMap'],
+                repo: 'https://github.com/alexmartin-dev/reverse-geocoding-k8s'
+            },
+            {
+                id: 'rl-mab',
+                category: 'ml',
+                badge: { fr: 'Recherche & ML', en: 'Research & ML' },
+                title: 'Reinforcement Learning & Bayesian MAB',
+                shortDesc: {
+                    fr: 'Implémentation de Q-learning et d’inférence conjuguée Beta-Bernoulli pour la prise de décision bayésienne.',
+                    en: 'Implementation of Q-learning and Beta-Bernoulli conjugate inference for Bayesian decision-making.'
+                },
+                fullDesc: {
+                    fr: 'Projet de recherche appliquée explorant le compromis exploration/exploitation à travers des bandits manchots bayésiens (mise à jour conjuguée Beta-Bernoulli) et des environnements résolus par Q-learning.',
+                    en: 'Applied research project exploring the exploration/exploitation trade-off through Bayesian Multi-Armed Bandits (Beta-Bernoulli conjugate updates) and tabular Q-learning environments.'
+                },
+                highlights: {
+                    fr: [
+                        'Inférence bayésienne exacte via priors conjugués Beta-Bernoulli.',
+                        'Visualisation claire des courbes de regret et de convergence sous Matplotlib.',
+                        'Notebooks Jupyter reproductibles et documentés.'
+                    ],
+                    en: [
+                        'Exact Bayesian inference via Beta-Bernoulli conjugate priors.',
+                        'Clear regret and convergence visualizations with Matplotlib.',
+                        'Reproducible and well-documented Jupyter notebooks.'
+                    ]
+                },
+                stack: ['Python', 'NumPy', 'Matplotlib', 'Jupyter'],
+                repo: 'https://github.com/alexmartin-dev/rl-bayesian-mab'
+            }
+        ];
+
+        // Dictionnaire de traduction complet FR / EN
+        const TRANSLATIONS = {
+            fr: {
+                nav_about: 'À propos',
+                nav_projects: 'Projets',
+                nav_skills: 'Compétences',
+                nav_education: 'Formation',
+                nav_contact: 'Contact',
+                hero_badge: 'Disponible pour un stage · Janvier / Février 2027 (Luxembourg)',
+                hero_title: 'Étudiant en Informatique · <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Data, IA Locale &amp; Cloud-Native</span>',
+                hero_subtitle: "En 3e année de Bachelor in Computer Science (BINFO) à l'Université du Luxembourg. Je recherche un stage de fin d'études de 12 semaines dès janvier/février 2027 au Luxembourg en IT Risk / GRC, Digitalisation, Data/BI ou Software Engineering.",
+                hero_cta_projects: 'Voir mes projets',
+                hero_cta_contact: 'Me contacter',
+                about_kicker: '01 · À propos',
+                about_title: 'Approche ingénieur, pragmatique & orientée sécurité',
+                about_p1: "Actuellement au Semestre 5 du Bachelor in Computer Science à l'Université du Luxembourg, je conçois des systèmes fiables à l'intersection de l'ingénierie logicielle, de l'analyse de données massives et de l'IA générative locale (LLM quantifiés, évaluation rigoureuse, confidentialité des données).",
+                about_p2: "Sensible aux enjeux de gouvernance, de contrôle d'accès (RBAC) et de gestion des risques IT, j'accorde autant d'importance à la reproductibilité technique (Docker, Kubernetes, pipelines validés) qu'à la clarté des livrables.",
+                stat_logs: 'Logs HDFS analysés',
+                stat_local: 'Inférence LLM locale',
+                stat_stage: 'Stage visé (2027)',
+                projects_kicker: '02 · Réalisations',
+                projects_title: 'Projets sélectionnés',
+                filter_all: 'Tous',
+                filter_bigdata: 'Big Data & IA',
+                filter_cloud: 'Cloud & Backend',
+                filter_ml: 'Recherche & ML',
+                card_details: 'Détails du projet',
+                skills_kicker: '03 · Stack Technique',
+                skills_title: 'Compétences clés',
+                skill_cat_1: 'Langages & Data',
+                skill_cat_2: 'IA & LLM locaux',
+                skill_cat_3: 'Cloud, DevOps & Outils',
+                skill_cat_4: 'Systèmes & Sécurité',
+                skill_eval: 'Évaluation de modèles',
+                skill_raft: 'Systèmes distribués / Raft',
+                skill_prompt: 'Garde-fous prompt injection',
+                edu_kicker: '04 · Parcours',
+                edu_title: 'Formation académique',
+                edu_degree: 'Bachelor in Computer Science (BINFO)',
+                edu_date: 'Semestre 5 · En cours (2024 – 2027)',
+                edu_school: 'Université du Luxembourg · Campus Belval',
+                edu_desc: 'Cours clés & modules techniques principaux :',
+                contact_kicker: '05 · Contact',
+                contact_title: 'Échangeons sur votre projet ou stage',
+                contact_desc: "Disponible dès janvier/février 2027 pour un stage de 12 semaines au Luxembourg. N'hésitez pas à me contacter par email ou via le formulaire.",
+                btn_copy: 'Copier',
+                btn_copied: 'Copié !',
+                form_name_label: 'Nom complet',
+                form_email_label: 'Adresse email',
+                form_msg_label: 'Message',
+                form_msg_placeholder: "Bonjour, nous serions intéressés pour échanger au sujet d'un stage...",
+                form_submit: 'Envoyer le message',
+                form_success_msg: 'Merci ! Votre message a bien été enregistré (simulation côté client).',
+                footer_deploy: 'Déployable sur GitHub Pages / Cloudflare Pages / Vercel',
+                modal_highlights: 'Points clés & résultats',
+                modal_repo: 'Voir le dépôt (exemple)',
+                modal_close: 'Fermer'
+            },
+            en: {
+                nav_about: 'About',
+                nav_projects: 'Projects',
+                nav_skills: 'Skills',
+                nav_education: 'Education',
+                nav_contact: 'Contact',
+                hero_badge: 'Available for an internship · January / February 2027 (Luxembourg)',
+                hero_title: 'Computer Science Student · <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Data, Local AI &amp; Cloud-Native</span>',
+                hero_subtitle: '3rd-year Bachelor in Computer Science (BINFO) student at the University of Luxembourg. Seeking a 12-week graduation internship starting January/February 2027 in Luxembourg in IT Risk / GRC, Digitalization, Data/BI, or Software Engineering.',
+                hero_cta_projects: 'View my projects',
+                hero_cta_contact: 'Contact me',
+                about_kicker: '01 · About',
+                about_title: 'Pragmatic, security-minded engineering approach',
+                about_p1: 'Currently in Semester 5 of the Bachelor in Computer Science at the University of Luxembourg, I build reliable systems at the intersection of software engineering, large-scale data analytics, and local generative AI (quantized LLMs, rigorous evaluation, data privacy).',
+                about_p2: 'Aware of governance, access control (RBAC), and IT risk challenges, I place equal emphasis on technical reproducibility (Docker, Kubernetes, validated pipelines) and clear deliverables.',
+                stat_logs: 'HDFS logs analyzed',
+                stat_local: 'Local LLM inference',
+                stat_stage: 'Target internship (2027)',
+                projects_kicker: '02 · Work',
+                projects_title: 'Selected projects',
+                filter_all: 'All',
+                filter_bigdata: 'Big Data & AI',
+                filter_cloud: 'Cloud & Backend',
+                filter_ml: 'Research & ML',
+                card_details: 'Project details',
+                skills_kicker: '03 · Tech Stack',
+                skills_title: 'Core skills',
+                skill_cat_1: 'Languages & Data',
+                skill_cat_2: 'AI & Local LLMs',
+                skill_cat_3: 'Cloud, DevOps & Tools',
+                skill_cat_4: 'Systems & Security',
+                skill_eval: 'Model evaluation',
+                skill_raft: 'Distributed systems / Raft',
+                skill_prompt: 'Prompt injection guardrails',
+                edu_kicker: '04 · Background',
+                edu_title: 'Academic education',
+                edu_degree: 'Bachelor in Computer Science (BINFO)',
+                edu_date: 'Semester 5 · Ongoing (2024 – 2027)',
+                edu_school: 'University of Luxembourg · Belval Campus',
+                edu_desc: 'Key courses & core technical modules:',
+                contact_kicker: '05 · Contact',
+                contact_title: "Let's discuss your team or internship",
+                contact_desc: 'Available from January/February 2027 for a 12-week internship in Luxembourg. Feel free to reach out via email or the contact form.',
+                btn_copy: 'Copy',
+                btn_copied: 'Copied!',
+                form_name_label: 'Full name',
+                form_email_label: 'Email address',
+                form_msg_label: 'Message',
+                form_msg_placeholder: 'Hello, we would love to discuss a potential internship opportunity...',
+                form_submit: 'Send message',
+                form_success_msg: 'Thank you! Your message has been recorded (client-side simulation).',
+                footer_deploy: 'Deployable on GitHub Pages / Cloudflare Pages / Vercel',
+                modal_highlights: 'Key highlights & results',
+                modal_repo: 'View repository (placeholder)',
+                modal_close: 'Close'
+            }
+        };
+
+        let currentLang = 'fr';
+        let currentFilter = 'all';
+
+        // Rendu des cartes projets selon la langue et le filtre actif
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const filtered = currentFilter === 'all'
+                ? PROJECTS
+                : PROJECTS.filter(p => p.category === currentFilter);
+
+            grid.innerHTML = filtered.map(p => {
+                const title = (currentLang === 'en' && p.titleEn) ? p.titleEn : p.title;
+                const stackBadges = p.stack.slice(0, 4).map(s =>
+                    `<span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 font-mono text-[11px] text-slate-300">${s}</span>`
+                ).join('');
+                const extraCount = p.stack.length > 4
+                    ? `<span class="px-2 py-0.5 rounded bg-slate-800/50 font-mono text-[11px] text-slate-400">+${p.stack.length - 4}</span>`
+                    : '';
+
+                return `
+                    <article onclick="openProjectModal('${p.id}')"
+                        class="group p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 hover:bg-slate-900/90 transition-all duration-300 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/20 font-mono text-xs text-cyan-300">
+                                    ${p.badge[currentLang]}
+                                </span>
+                                <span class="text-slate-500 group-hover:text-cyan-400 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-100 group-hover:text-cyan-300 transition-colors mb-2">${title}</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-5">${p.shortDesc[currentLang]}</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex flex-wrap gap-1.5">${stackBadges}${extraCount}</div>
+                            <div class="text-xs font-mono text-emerald-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                                ${TRANSLATIONS[currentLang].card_details} →
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Application de la langue sur toute la page
+        function applyLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            const dict = TRANSLATIONS[lang];
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) {
+                    el.setAttribute('placeholder', dict[key]);
+                }
+            });
+
+            // Style du bouton FR / EN
+            const frEl = document.getElementById('lang-fr');
+            const enEl = document.getElementById('lang-en');
+            if (lang === 'fr') {
+                frEl.className = 'text-cyan-400 font-semibold';
+                enEl.className = 'text-slate-400';
+            } else {
+                frEl.className = 'text-slate-400';
+                enEl.className = 'text-cyan-400 font-semibold';
+            }
+
+            renderProjects();
+        }
+
+        // Bascule de langue
+        document.getElementById('lang-toggle').addEventListener('click', () => {
+            applyLanguage(currentLang === 'fr' ? 'en' : 'fr');
+        });
+
+        // Filtres de projets
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:border-slate-600 transition-all cursor-pointer';
+                });
+                btn.className = 'filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-all cursor-pointer';
+                renderProjects();
+            });
+        });
+
+        // Modale détails projet
+        const modal = document.getElementById('project-modal');
+        function openProjectModal(id) {
+            const p = PROJECTS.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('modal-badge').textContent = p.badge[currentLang];
+            document.getElementById('modal-title').textContent = (currentLang === 'en' && p.titleEn) ? p.titleEn : p.title;
+            document.getElementById('modal-desc').textContent = p.fullDesc[currentLang];
+            document.getElementById('modal-highlights').innerHTML = p.highlights[currentLang].map(h => `<li>${h}</li>`).join('');
+            document.getElementById('modal-stack').innerHTML = p.stack.map(s =>
+                `<span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 font-mono text-xs text-slate-200">${s}</span>`
+            ).join('');
+            document.getElementById('modal-link').href = p.repo;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('close-modal-btn').addEventListener('click', closeProjectModal);
+        document.getElementById('modal-close-secondary').addEventListener('click', closeProjectModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeProjectModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProjectModal(); });
+
+        // Copie rapide de l'email (compatible iFrame)
+        document.getElementById('copy-email-btn').addEventListener('click', () => {
+            const email = document.getElementById('email-text').textContent.trim();
+            const textarea = document.createElement('textarea');
+            textarea.value = email;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const label = document.getElementById('copy-btn-label');
+            label.textContent = TRANSLATIONS[currentLang].btn_copied;
+            setTimeout(() => {
+                label.textContent = TRANSLATIONS[currentLang].btn_copy;
+            }, 2000);
+        });
+
+        // Simulation d'envoi du formulaire
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const successBox = document.getElementById('form-success');
+            successBox.classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => successBox.classList.add('hidden'), 6000);
+        });
+
+        // Menu mobile
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Animations au scroll (IntersectionObserver)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Initialisation
+        renderProjects();
+    </script>
+</body>
+</html>
